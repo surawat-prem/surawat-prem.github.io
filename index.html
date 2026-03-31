@@ -1,0 +1,925 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>KL Trip Plan – April 2026</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: 'Segoe UI', sans-serif; background: #f5f5f0; color: #2d2d2d; }
+
+    /* HERO */
+    .hero {
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      color: white; padding: 48px 32px 36px; position: relative; overflow: hidden;
+    }
+    .hero::before {
+      content: '🇲🇾'; font-size: 200px; position: absolute; right: -20px; top: -20px;
+      opacity: 0.07; pointer-events: none;
+    }
+    .hero h1 { font-size: 2.4em; font-weight: 800; letter-spacing: -1px; }
+    .hero h1 span { color: #e94560; }
+    .hero p { margin-top: 8px; opacity: 0.75; font-size: 1.05em; }
+    .tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+    .tag {
+      background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 20px; padding: 4px 14px; font-size: 0.82em; color: #fff;
+    }
+    .tag.red { background: rgba(233,69,96,0.3); border-color: #e94560; }
+
+    /* BUDGET BAR */
+    .budget-card {
+      background: white; border-radius: 16px; padding: 20px 24px; margin: 20px 24px;
+      box-shadow: 0 2px 12px rgba(0,0,0,0.07); display: flex; flex-wrap: wrap; gap: 16px;
+    }
+    .budget-item { flex: 1; min-width: 140px; }
+    .budget-item .label { font-size: 0.75em; color: #888; text-transform: uppercase; letter-spacing: 1px; }
+    .budget-item .value { font-size: 1.4em; font-weight: 700; margin-top: 2px; }
+    .budget-item .value.green { color: #22c55e; }
+    .budget-item .value.orange { color: #f59e0b; }
+    .budget-item .value.blue { color: #3b82f6; }
+    .budget-bar-wrap { width: 100%; margin-top: 8px; }
+    .budget-bar-track { background: #f0f0f0; border-radius: 99px; height: 10px; display: flex; overflow: hidden; }
+    .budget-seg { height: 100%; transition: width 0.5s; }
+    .budget-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 8px; font-size: 0.78em; }
+    .budget-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; margin-right: 4px; }
+
+    /* SECTION */
+    .section { padding: 0 24px 32px; }
+    .section-title {
+      font-size: 1.3em; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px;
+    }
+
+    /* HOTEL CARDS */
+    .hotel-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+    .hotel-card {
+      background: white; border-radius: 14px; padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06); border-left: 4px solid #e94560;
+      transition: transform 0.2s;
+    }
+    .hotel-card:hover { transform: translateY(-2px); }
+    .hotel-card.rec { border-left-color: #22c55e; }
+    .hotel-name { font-weight: 700; font-size: 1.05em; }
+    .hotel-area { font-size: 0.8em; color: #888; margin-top: 2px; }
+    .hotel-price { font-size: 0.85em; font-weight: 600; color: #f59e0b; margin-top: 6px; }
+    .hotel-why { font-size: 0.82em; color: #555; margin-top: 6px; line-height: 1.5; }
+    .badge {
+      display: inline-block; padding: 2px 9px; border-radius: 10px; font-size: 0.72em;
+      font-weight: 600; margin-top: 6px;
+    }
+    .badge.rec { background: #dcfce7; color: #16a34a; }
+    .badge.good { background: #dbeafe; color: #1d4ed8; }
+    .map-link {
+      display: inline-block; margin-top: 8px; font-size: 0.78em; color: #e94560;
+      text-decoration: none; font-weight: 600;
+    }
+    .map-link:hover { text-decoration: underline; }
+
+    /* ITINERARY */
+    .day-grid { display: flex; flex-direction: column; gap: 16px; }
+    .day-card {
+      background: white; border-radius: 14px; overflow: hidden;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .day-header {
+      display: flex; align-items: center; gap: 14px; padding: 14px 20px;
+      cursor: pointer;
+    }
+    .day-num {
+      width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center;
+      justify-content: center; font-weight: 800; font-size: 1em; color: white; flex-shrink: 0;
+    }
+    .day-title { font-weight: 700; font-size: 1em; }
+    .day-subtitle { font-size: 0.8em; color: #888; margin-top: 2px; }
+    .activity-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 4px; }
+    .chip {
+      font-size: 0.72em; padding: 2px 8px; border-radius: 10px; font-weight: 600;
+    }
+    .chip.run { background: #fef3c7; color: #92400e; }
+    .chip.food { background: #fce7f3; color: #9d174d; }
+    .chip.sight { background: #dbeafe; color: #1e40af; }
+    .chip.night { background: #ede9fe; color: #5b21b6; }
+    .chip.trip { background: #dcfce7; color: #14532d; }
+    .chip.rest { background: #f0fdf4; color: #166534; }
+
+    .day-body { padding: 0 20px 16px; }
+    .timeline { list-style: none; padding: 0; }
+    .timeline li {
+      display: flex; gap: 14px; padding: 8px 0;
+      border-bottom: 1px solid #f5f5f5;
+    }
+    .timeline li:last-child { border-bottom: none; }
+    .tl-time { font-size: 0.78em; color: #aaa; min-width: 56px; padding-top: 2px; font-weight: 600; }
+    .tl-dot { width: 8px; height: 8px; border-radius: 50%; background: #e94560; margin-top: 6px; flex-shrink: 0; }
+    .tl-content { flex: 1; }
+    .tl-title { font-size: 0.9em; font-weight: 600; }
+    .tl-desc { font-size: 0.8em; color: #666; margin-top: 2px; line-height: 1.5; }
+    .tl-map { font-size: 0.75em; color: #3b82f6; text-decoration: none; font-weight: 600; }
+    .tl-map:hover { text-decoration: underline; }
+
+    /* RUNNING SECTION */
+    .run-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; }
+    .run-card {
+      background: white; border-radius: 14px; padding: 18px 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.06);
+    }
+    .run-type { font-size: 0.72em; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px; }
+    .run-name { font-weight: 700; font-size: 1.05em; }
+    .run-stats { display: flex; gap: 14px; margin-top: 10px; flex-wrap: wrap; }
+    .run-stat { text-align: center; }
+    .run-stat .sv { font-size: 1.1em; font-weight: 700; }
+    .run-stat .sl { font-size: 0.72em; color: #888; }
+    .run-notes { font-size: 0.82em; color: #555; margin-top: 10px; line-height: 1.5; }
+
+    /* FOOD TABLE */
+    .food-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .food-card {
+      background: white; border-radius: 12px; padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+    }
+    .food-type { font-size: 0.7em; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; color: #888; }
+    .food-name { font-weight: 700; font-size: 0.95em; margin-top: 3px; }
+    .food-area { font-size: 0.78em; color: #aaa; }
+    .food-must { font-size: 0.8em; color: #555; margin-top: 5px; }
+    .price-range { font-size: 0.78em; font-weight: 600; color: #22c55e; margin-top: 4px; }
+
+    /* TIPS */
+    .tips-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+    .tip-card {
+      background: white; border-radius: 12px; padding: 16px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06); display: flex; gap: 12px; align-items: flex-start;
+    }
+    .tip-icon { font-size: 1.6em; flex-shrink: 0; }
+    .tip-title { font-weight: 700; font-size: 0.88em; }
+    .tip-desc { font-size: 0.8em; color: #666; margin-top: 3px; line-height: 1.5; }
+
+    /* COLORS */
+    .c1 { background: #e94560; }
+    .c2 { background: #3b82f6; }
+    .c3 { background: #f59e0b; }
+    .c4 { background: #22c55e; }
+    .c5 { background: #8b5cf6; }
+    .c6 { background: #ec4899; }
+    .c7 { background: #06b6d4; }
+
+    .divider { height: 1px; background: #efefef; margin: 8px 0; }
+
+    footer { text-align: center; padding: 24px; color: #bbb; font-size: 0.8em; }
+  </style>
+</head>
+<body>
+
+<!-- HERO -->
+<div class="hero">
+  <h1>🏙️ KL Trip Plan <span>April 2026</span></h1>
+  <p>6–7 Days · Prem + Friend · Boutique Stay · Half Marathon Training Mode</p>
+  <div class="tags">
+    <span class="tag">🗓️ April 2026</span>
+    <span class="tag">🏨 Boutique Hotel</span>
+    <span class="tag red">🏃 HM Training</span>
+    <span class="tag">☕ Café Hopping</span>
+    <span class="tag">🌃 Rooftop Bars</span>
+    <span class="tag">💰 15–25k THB</span>
+    <span class="tag">🗺️ Day Trips OK (≤3hr)</span>
+  </div>
+</div>
+
+<!-- BUDGET -->
+<div class="budget-card">
+  <div class="budget-item">
+    <div class="label">Total Budget</div>
+    <div class="value blue">15,000–25,000 ฿</div>
+  </div>
+  <div class="budget-item">
+    <div class="label">≈ USD</div>
+    <div class="value">$415–$695</div>
+  </div>
+  <div class="budget-item">
+    <div class="label">≈ MYR (RM)</div>
+    <div class="value">RM 1,750–2,900</div>
+  </div>
+  <div class="budget-bar-wrap">
+    <div style="font-size:0.78em;font-weight:600;color:#555;margin-bottom:6px;">Budget Breakdown (Mid estimate: 20,000 ฿)</div>
+    <div class="budget-bar-track">
+      <div class="budget-seg" style="width:20%;background:#e94560;" title="Flight"></div>
+      <div class="budget-seg" style="width:35%;background:#3b82f6;" title="Hotel"></div>
+      <div class="budget-seg" style="width:25%;background:#f59e0b;" title="Food"></div>
+      <div class="budget-seg" style="width:12%;background:#22c55e;" title="Transport"></div>
+      <div class="budget-seg" style="width:8%;background:#8b5cf6;" title="Misc"></div>
+    </div>
+    <div class="budget-legend">
+      <span><span class="budget-dot" style="background:#e94560"></span>✈️ Flight ~4,000฿</span>
+      <span><span class="budget-dot" style="background:#3b82f6"></span>🏨 Hotel ~7,000฿ (6 nights)</span>
+      <span><span class="budget-dot" style="background:#f59e0b"></span>🍜 Food ~5,000฿</span>
+      <span><span class="budget-dot" style="background:#22c55e"></span>🚗 Transport ~2,500฿</span>
+      <span><span class="budget-dot" style="background:#8b5cf6"></span>🎟️ Misc/Entrance ~1,500฿</span>
+    </div>
+  </div>
+</div>
+
+<!-- WHERE TO STAY -->
+<div class="section">
+  <div class="section-title">🏨 Where to Stay</div>
+  <p style="font-size:0.85em;color:#666;margin-bottom:14px;">
+    Best base: <strong>Bukit Bintang area</strong> — walkable to food, nightlife, transit. 10–20 min to major running spots.
+  </p>
+  <div class="hotel-grid">
+
+    <div class="hotel-card rec">
+      <div class="hotel-name">Kuala Lumpur Journal Hotel</div>
+      <div class="hotel-area">📍 Bukit Bintang · Central</div>
+      <div class="hotel-price">~RM 200–280/night (~฿1,500–2,100)</div>
+      <span class="badge rec">⭐ Top Pick</span>
+      <div class="hotel-why">Trendy design hotel, great rooftop pool, walking distance to Jalan Alor food street & Changkat bar strip. Strong Instagram vibe.</div>
+      <a class="map-link" href="https://maps.google.com/?q=Kuala+Lumpur+Journal+Hotel+Bukit+Bintang" target="_blank">📍 Google Maps →</a>
+    </div>
+
+    <div class="hotel-card rec">
+      <div class="hotel-name">Wolo Bukit Bintang</div>
+      <div class="hotel-area">📍 Bukit Bintang · Central</div>
+      <div class="hotel-price">~RM 160–220/night (~฿1,200–1,650)</div>
+      <span class="badge rec">💚 Best Value</span>
+      <div class="hotel-why">Bold pop-art design, excellent location, gym, near MRT Bukit Bintang. Great for budget-conscious but still stylish stay.</div>
+      <a class="map-link" href="https://maps.google.com/?q=Wolo+Hotel+Bukit+Bintang+Kuala+Lumpur" target="_blank">📍 Google Maps →</a>
+    </div>
+
+    <div class="hotel-card">
+      <div class="hotel-name">Else Hotel Bangsar</div>
+      <div class="hotel-area">📍 Bangsar · Hipster Zone</div>
+      <div class="hotel-price">~RM 200–260/night (~฿1,500–1,950)</div>
+      <span class="badge good">☕ Café District</span>
+      <div class="hotel-why">Boutique hotel in Bangsar — best neighbourhood for café hopping. Near Bangsar Village & Lucky Garden food. 15 min GrabCar to Botanical Gardens for morning run.</div>
+      <a class="map-link" href="https://maps.google.com/?q=Else+Hotel+Bangsar+Kuala+Lumpur" target="_blank">📍 Google Maps →</a>
+    </div>
+
+    <div class="hotel-card">
+      <div class="hotel-name">Maison Boutique Chow Kit</div>
+      <div class="hotel-area">📍 Chow Kit · Arts District</div>
+      <div class="hotel-price">~RM 150–200/night (~฿1,100–1,500)</div>
+      <span class="badge good">🎨 Arts Vibe</span>
+      <div class="hotel-why">Heritage shophouse conversion, local artsy neighbourhood, cheapest of the bunch. 5 min walk to Titiwangsa Lake (easy run!). More local, less touristy.</div>
+      <a class="map-link" href="https://maps.google.com/?q=Maison+Boutique+Hotel+Chow+Kit+Kuala+Lumpur" target="_blank">📍 Google Maps →</a>
+    </div>
+
+  </div>
+  <div style="margin-top:12px;font-size:0.8em;color:#888;background:#fffbeb;padding:10px 14px;border-radius:8px;border-left:3px solid #f59e0b;">
+    💡 <strong>Tip:</strong> Book on Agoda or Booking.com for April — prices drop mid-April after Songkran. Aim for RM 180–220/night to keep within budget. Avoid school holiday weekends.
+  </div>
+</div>
+
+<!-- RUNNING ROUTES -->
+<div class="section">
+  <div class="section-title">🏃 Running Routes (HM Training @ 9:00–9:30/km)</div>
+  <p style="font-size:0.85em;color:#666;margin-bottom:14px;">
+    April in KL = 28–35°C. <strong>Run before 7am or after 6pm</strong>. Carry water or check for drinking fountains.
+  </p>
+  <div class="run-grid">
+
+    <div class="run-card" style="border-top:4px solid #f59e0b;">
+      <div class="run-type" style="color:#92400e;">🟡 Easy Run #1 (Sightseeing)</div>
+      <div class="run-name">Perdana Botanical Gardens Loop</div>
+      <div class="run-stats">
+        <div class="run-stat"><div class="sv">5–8km</div><div class="sl">Distance</div></div>
+        <div class="run-stat"><div class="sv">Flat</div><div class="sl">Terrain</div></div>
+        <div class="run-stat"><div class="sv">Shaded</div><div class="sl">Cover</div></div>
+        <div class="run-stat"><div class="sv">Morning</div><div class="sl">Best Time</div></div>
+      </div>
+      <div class="run-notes">
+        Beautiful lake, Bird Park, National Monument, old colonial parliament buildings — best sightseeing run in KL. Loop around Taman Tasik Perdana. Very popular with local runners.
+      </div>
+      <a class="map-link" href="https://maps.google.com/?q=Perdana+Botanical+Garden+Lake+Gardens+Kuala+Lumpur" target="_blank">📍 Perdana Botanical Gardens →</a>
+    </div>
+
+    <div class="run-card" style="border-top:4px solid #3b82f6;">
+      <div class="run-type" style="color:#1e40af;">🔵 Easy Run #2 (Lakeside)</div>
+      <div class="run-name">Titiwangsa Lake Park Loop</div>
+      <div class="run-stats">
+        <div class="run-stat"><div class="sv">4–6km</div><div class="sl">Distance</div></div>
+        <div class="run-stat"><div class="sv">Flat</div><div class="sl">Terrain</div></div>
+        <div class="run-stat"><div class="sv">Open</div><div class="sl">Cover</div></div>
+        <div class="run-stat"><div class="sv">Evening</div><div class="sl">Best Time</div></div>
+      </div>
+      <div class="run-notes">
+        Scenic lake loop with KL skyline views. A favorite for city runners. Paved path all the way around. Best done at dusk for the skyline + cool breeze. KLCC towers visible in distance.
+      </div>
+      <a class="map-link" href="https://maps.google.com/?q=Taman+Tasik+Titiwangsa+Kuala+Lumpur" target="_blank">📍 Titiwangsa Lake Park →</a>
+    </div>
+
+    <div class="run-card" style="border-top:4px solid #e94560;">
+      <div class="run-type" style="color:#9d174d;">🔴 Long Run (HM Distance)</div>
+      <div class="run-name">Putrajaya Lake Loop</div>
+      <div class="run-stats">
+        <div class="run-stat"><div class="sv">15–21km</div><div class="sl">Distance</div></div>
+        <div class="run-stat"><div class="sv">Flat</div><div class="sl">Terrain</div></div>
+        <div class="run-stat"><div class="sv">Open</div><div class="sl">Cover</div></div>
+        <div class="run-stat"><div class="sv">6–8am</div><div class="sl">Best Time</div></div>
+      </div>
+      <div class="run-notes">
+        <strong>Perfect for HM long runs.</strong> Flat roads around Putrajaya Lake (7km full loop), grand government buildings, botanical gardens, bridges — epic scenery. Almost no traffic on weekends. Take GrabCar from KL (~35–40 min, ~RM 20–25). Option to do 2–3 loops for 15–21km.
+      </div>
+      <a class="map-link" href="https://maps.google.com/?q=Putrajaya+Botanical+Garden+Putrajaya" target="_blank">📍 Putrajaya Botanical Garden →</a>
+    </div>
+
+  </div>
+  <div style="margin-top:12px;font-size:0.8em;color:#666;background:#f0f9ff;padding:10px 14px;border-radius:8px;border-left:3px solid #3b82f6;">
+    💧 <strong>Hydration tip:</strong> Bring a handheld water bottle or hydration vest for the long run — it's hot. 7-Elevens are everywhere for refuels. GrabCar back from Putrajaya is easy.
+  </div>
+</div>
+
+<!-- 7-DAY ITINERARY -->
+<div class="section">
+  <div class="section-title">🗓️ 7-Day Itinerary</div>
+  <div class="day-grid">
+
+    <!-- Day 1 -->
+    <div class="day-card">
+      <div class="day-header">
+        <div class="day-num c1">1</div>
+        <div>
+          <div class="day-title">Arrival Day — Settle In + Jalan Alor Night</div>
+          <div class="day-subtitle">Check in · Meet friend · First meal</div>
+          <div class="activity-chips">
+            <span class="chip food">🍜 Food</span>
+            <span class="chip night">🌃 Nightlife</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-body">
+        <ul class="timeline">
+          <li>
+            <div class="tl-time">Afternoon</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">✈️ Arrive KL — KLIA or KLIA2</div>
+              <div class="tl-desc">Take KLIA Ekspres (~35 min, RM 55) or Grab (~1hr, RM 60–80) to hotel in Bukit Bintang. Check in, freshen up.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Bukit+Bintang+MRT+Station+Kuala+Lumpur" target="_blank">📍 Bukit Bintang MRT Station →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">6:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">Meet your KL friend!</div>
+              <div class="tl-desc">Let them guide the local vibe — ask for their current fav spots.</div>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">7:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🍢 Dinner: Jalan Alor Food Street</div>
+              <div class="tl-desc">KL's most famous hawker street. Try char koay teow, BBQ skewers, durian, fresh coconut. Lively night market atmosphere. Budget ~RM 25–40/head.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Jalan+Alor+Food+Street+Kuala+Lumpur" target="_blank">📍 Jalan Alor →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">9:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🍹 First Drink: Changkat Bukit Bintang</div>
+              <div class="tl-desc">Short walk from Jalan Alor. KL's main expat bar street — dozens of open-air bars. Try Pisco Bar or Green Man for a casual first night. Don't go too hard — big week ahead!</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Changkat+Bukit+Bintang+Kuala+Lumpur" target="_blank">📍 Changkat Bukit Bintang →</a>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Day 2 -->
+    <div class="day-card">
+      <div class="day-header">
+        <div class="day-num c2">2</div>
+        <div>
+          <div class="day-title">Easy Run #1 + Colonial KL + KLCC Skybar</div>
+          <div class="day-subtitle">Morning run · Heritage trail · Iconic skyline</div>
+          <div class="activity-chips">
+            <span class="chip run">🏃 Easy Run</span>
+            <span class="chip sight">🏛️ Culture</span>
+            <span class="chip night">🌃 Rooftop</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-body">
+        <ul class="timeline">
+          <li>
+            <div class="tl-time">6:30am</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🏃 Easy Run #1 — Perdana Botanical Gardens</div>
+              <div class="tl-desc">GrabCar from hotel (~10 min, RM 10). 5–8km loop through shaded gardens, past the Bird Park, lake, and National Monument. Cool morning air. Perfect sightseeing pace.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Perdana+Botanical+Garden+Lake+Gardens+Kuala+Lumpur" target="_blank">📍 Perdana Botanical Gardens →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">9:00am</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">☕ Brunch: Merchant's Lane Café</div>
+              <div class="tl-desc">Iconic heritage shophouse café in Chinatown. Instagrammable, great coffee and brunch. Eggs, toast, specialty latte. ~RM 30–45/head.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Merchant%27s+Lane+Cafe+Petaling+Street+Kuala+Lumpur" target="_blank">📍 Merchant's Lane →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">10:30am</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🏛️ Merdeka Square + Petaling Street</div>
+              <div class="tl-desc">Walk around Independence Square (colonial architecture, iconic flagpole), then wander Petaling Street Chinatown for souvenirs, street food, chaos.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Dataran+Merdeka+Kuala+Lumpur" target="_blank">📍 Merdeka Square →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">1:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🍛 Lunch: Brickfields Little India</div>
+              <div class="tl-desc">Best banana leaf rice in KL. Loud, colorful, delicious. Try Vishalatchi or Sri Nirwana Maju. ~RM 15–20/head.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Brickfields+Little+India+Kuala+Lumpur" target="_blank">📍 Brickfields (Little India) →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">3:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">Rest / Hotel / Nap</div>
+              <div class="tl-desc">KL afternoon heat is brutal. Best time to chill at the hotel pool or room before evening.</div>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">6:30pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🌆 Petronas Twin Towers at Sunset</div>
+              <div class="tl-desc">Walk around KLCC Park — free, beautiful. Golden hour photos of the towers. Sky Bridge tickets (~RM 45) if keen.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Petronas+Twin+Towers+KLCC+Kuala+Lumpur" target="_blank">📍 Petronas Twin Towers →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">8:30pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🍸 SkyBar at Traders Hotel</div>
+              <div class="tl-desc">Best direct face-on view of Petronas Twin Towers from rooftop pool bar. Iconic! Cocktails ~RM 45–65. Smart casual dress code. Book a table or arrive before 9pm.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=SkyBar+Traders+Hotel+KLCC+Kuala+Lumpur" target="_blank">📍 SkyBar, Traders Hotel →</a>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Day 3 -->
+    <div class="day-card">
+      <div class="day-header">
+        <div class="day-num c3">3</div>
+        <div>
+          <div class="day-title">Batu Caves + KL Tower + Heli Lounge</div>
+          <div class="day-subtitle">Early temple · Iconic tower · Helicopter pad bar</div>
+          <div class="activity-chips">
+            <span class="chip sight">🏛️ Culture</span>
+            <span class="chip night">🌃 Rooftop</span>
+            <span class="chip food">☕ Café</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-body">
+        <ul class="timeline">
+          <li>
+            <div class="tl-time">7:30am</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🐒 Batu Caves — Go Early!</div>
+              <div class="tl-desc">Go before 9am to beat the crowd and heat. 272 rainbow steps to a Hindu temple inside a limestone cave. Monkeys everywhere. Free entry. ~30 min by KTM Komuter train (RM 2.50) or Grab (~RM 25, 30 min).</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Batu+Caves+Selangor+Malaysia" target="_blank">📍 Batu Caves →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">10:00am</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">☕ Coffee Break: Feeka Coffee Roasters</div>
+              <div class="tl-desc">Bukit Bintang area, excellent specialty coffee and waffles. Great for post-caves chill. ~RM 20–30.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Feeka+Coffee+Roasters+Kuala+Lumpur" target="_blank">📍 Feeka Coffee Roasters →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">12:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🗼 KL Tower (Menara KL)</div>
+              <div class="tl-desc">Shorter queues than Petronas. Glass-floor observation deck, 360° views. Tickets ~RM 52. Can walk up Bukit Nanas mini forest trail to reach it (5 min forest walk in the city!).</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Menara+KL+Tower+Kuala+Lumpur" target="_blank">📍 Menara KL Tower →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">2:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🛍️ Bukit Bintang / Pavilion Mall</div>
+              <div class="tl-desc">Escape the afternoon heat in Pavilion KL mall. Browse, eat, chill with A/C. Hutong Food Court basement for a cheap good lunch.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Pavilion+Kuala+Lumpur+Shopping+Mall" target="_blank">📍 Pavilion KL →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">8:30pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🚁 Heli Lounge Bar</div>
+              <div class="tl-desc">A bar built on top of a working helicopter pad — one of KL's quirkiest spots. Unobstructed 360° city views. Open air. KLCC view is stunning at night. Cocktails ~RM 35–55. Smart casual.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Heli+Lounge+Bar+Kuala+Lumpur" target="_blank">📍 Heli Lounge Bar →</a>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Day 4 -->
+    <div class="day-card">
+      <div class="day-header">
+        <div class="day-num c4">4</div>
+        <div>
+          <div class="day-title">Day Trip: Malacca (Melaka) 🏰</div>
+          <div class="day-subtitle">UNESCO Heritage · Jonker Street · Riverside</div>
+          <div class="activity-chips">
+            <span class="chip trip">🚌 Day Trip</span>
+            <span class="chip sight">🏛️ Heritage</span>
+            <span class="chip food">🍜 Food</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-body">
+        <ul class="timeline">
+          <li>
+            <div class="tl-time">7:30am</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🚌 Bus to Malacca</div>
+              <div class="tl-desc">From TBS (Terminal Bersepadu Selatan). Buses every 30 min. ~2 hrs, ~RM 12 one way. Book on Easybook app or just show up. TBS is accessible via MRT Bandar Malaysia Selatan.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Terminal+Bersepadu+Selatan+TBS+Kuala+Lumpur" target="_blank">📍 TBS Bus Terminal →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">10:00am</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🏰 Malacca Heritage Walk</div>
+              <div class="tl-desc">Dutch Square (red buildings), A Famosa ruins, St Paul's Hill, Stadthuys. Walk along the Malacca River. Very photogenic, UNESCO World Heritage. Take a river cruise (~RM 15, 45 min).</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Dutch+Square+Melaka+Malaysia" target="_blank">📍 Dutch Square, Malacca →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">1:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🍜 Lunch: Jonker Street</div>
+              <div class="tl-desc">Malacca's famous food street. Must try: chicken rice ball, cendol, asam laksa, satay celup. Cheap and outstanding. ~RM 20–35/head.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Jonker+Street+Melaka+Malaysia" target="_blank">📍 Jonker Street →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">3:30pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🚌 Return Bus to KL</div>
+              <div class="tl-desc">Buses back every 30–60 min from Malacca Sentral. Back in KL by ~5:30pm.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Melaka+Sentral+Bus+Terminal" target="_blank">📍 Malacca Sentral →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">7:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🍸 Chill Evening: PS150 Bar (Petaling Street)</div>
+              <div class="tl-desc">Iconic heritage bar in a 150-year-old shophouse. Art-deco speakeasy vibes. Excellent craft cocktails. Low-key, perfect after a long day trip.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=PS150+Bar+Petaling+Street+Kuala+Lumpur" target="_blank">📍 PS150 →</a>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Day 5 -->
+    <div class="day-card">
+      <div class="day-header">
+        <div class="day-num c5">5</div>
+        <div>
+          <div class="day-title">🔴 LONG RUN DAY — Putrajaya + Bangsar</div>
+          <div class="day-subtitle">HM long run · Recovery lunch · Café hop · Marini's</div>
+          <div class="activity-chips">
+            <span class="chip run">🏃 Long Run</span>
+            <span class="chip food">☕ Café Hop</span>
+            <span class="chip night">🌃 Rooftop</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-body">
+        <ul class="timeline">
+          <li>
+            <div class="tl-time">6:00am</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🚗 Grab to Putrajaya — Long Run!</div>
+              <div class="tl-desc">~35–40 min, ~RM 25–35 one way. Start running by 6:30am before heat hits. Putrajaya Botanical Garden loop (7km per loop). Do 2–3 loops for 15–21km. Flat, shaded sections, epic iron bridges and grand mosque views.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Putrajaya+Botanical+Garden+Putrajaya" target="_blank">📍 Putrajaya Botanical Garden →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">9:30am</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🚗 Grab back to KL — Recovery</div>
+              <div class="tl-desc">Back to hotel, shower, stretch, rest. You earned it!</div>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">11:30am</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">☕ Brunch: VCR Café (Bangsar)</div>
+              <div class="tl-desc">One of KL's best specialty coffee spots. Beautiful shophouse interior. Excellent eggs & coffee. Big portions — great post-run fuel. ~RM 35–55/head.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=VCR+Cafe+Bangsar+Kuala+Lumpur" target="_blank">📍 VCR Café →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">1:30pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">☕ Café Hop: Pulp by Papa Palheta</div>
+              <div class="tl-desc">Malaysia's most celebrated specialty roaster. Amazing single-origin coffee. Minimalist, serious coffee vibes. A must for coffee lovers.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Pulp+by+Papa+Palheta+Kuala+Lumpur" target="_blank">📍 Pulp by Papa Palheta →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">3:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">Rest, hotel pool / walk Bangsar Village</div>
+              <div class="tl-desc">Bangsar Village mall has great food options. Explore Lucky Garden food stalls for a cheap local dinner.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Bangsar+Village+Kuala+Lumpur" target="_blank">📍 Bangsar Village →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">9:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🍸 Marini's on 57 (KLCC)</div>
+              <div class="tl-desc">Upscale rooftop restaurant and bar directly above Petronas Tower 3 — stunning closeup Petronas views. Best nighttime view in KL. Cocktails ~RM 60–80. Reservation recommended. Dress to impress.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Marinis+on+57+Petronas+KLCC+Kuala+Lumpur" target="_blank">📍 Marini's on 57 →</a>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Day 6 -->
+    <div class="day-card">
+      <div class="day-header">
+        <div class="day-num c6">6</div>
+        <div>
+          <div class="day-title">Easy Run #2 + Damansara Café District</div>
+          <div class="day-subtitle">Evening lake run · Artsy cafés · Street art</div>
+          <div class="activity-chips">
+            <span class="chip run">🏃 Easy Run</span>
+            <span class="chip food">☕ Café</span>
+            <span class="chip sight">🎨 Arts</span>
+            <span class="chip night">🌃 Nightlife</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-body">
+        <ul class="timeline">
+          <li>
+            <div class="tl-time">10:00am</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">☕ Morning: Brunch at Publika Mall Area</div>
+              <div class="tl-desc">Publika is a quirky artsy mall in Damansara with street art installations, galleries, and independent cafés. Explore and get brunch. ~30 min Grab from Bukit Bintang.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Publika+Mall+Solaris+Dutamas+Kuala+Lumpur" target="_blank">📍 Publika Mall →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">1:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🍜 Lunch: Imbi Market (Pasar Baru Bukit Bintang)</div>
+              <div class="tl-desc">Old-school hawker market with some of KL's best wonton noodles, chee cheong fun, and curry puffs. Very local, very cheap. ~RM 15/head.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Imbi+Market+Pasar+Baru+Bukit+Bintang+Kuala+Lumpur" target="_blank">📍 Imbi Market →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">3:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">😴 Afternoon rest at hotel</div>
+              <div class="tl-desc">Recharge before evening run + last night out.</div>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">6:30pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🏃 Easy Run #2 — Titiwangsa Lake Park</div>
+              <div class="tl-desc">Evening lake run as the sun sets. KL skyline in the background, cool lake breeze. ~4–6km. Very popular with locals at this time — great running atmosphere.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Taman+Tasik+Titiwangsa+Kuala+Lumpur" target="_blank">📍 Titiwangsa Lake Park →</a>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">8:30pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🍜 Dinner + Last Night Out</div>
+              <div class="tl-desc">Head back to Jalan Alor or try Yarl Restaurant for Malay fine dining. Then end the night at Zouk KL (top nightclub) or back to Changkat for a final round with your KL friend.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=Zouk+KL+Nightclub+Kuala+Lumpur" target="_blank">📍 Zouk KL →</a>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Day 7 -->
+    <div class="day-card">
+      <div class="day-header">
+        <div class="day-num c7">7</div>
+        <div>
+          <div class="day-title">Last Morning — Slow Café + Departure</div>
+          <div class="day-subtitle">Final coffee · Last bites · Airport</div>
+          <div class="activity-chips">
+            <span class="chip food">☕ Café</span>
+            <span class="chip rest">✈️ Departure</span>
+          </div>
+        </div>
+      </div>
+      <div class="day-body">
+        <ul class="timeline">
+          <li>
+            <div class="tl-time">9:00am</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">☕ Final Coffee: Breakfast Thieves or Kin</div>
+              <div class="tl-desc">Two excellent specialty coffee + brunch spots in Bangsar/Bukit Bintang. Go slow, journal, reflect on the trip. ~RM 25–40.
+              </div>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">11:00am</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">🛍️ Last snack / souvenir run</div>
+              <div class="tl-desc">Grab Beryl's chocolate, Auntie Anne's pretzels, or dried mango from a convenience store. Chinatown for cheap souvenirs.</div>
+            </div>
+          </li>
+          <li>
+            <div class="tl-time">1:00pm</div>
+            <div class="tl-dot"></div>
+            <div class="tl-content">
+              <div class="tl-title">✈️ Head to Airport</div>
+              <div class="tl-desc">KLIA Ekspres from KL Sentral (35 min) or Grab. Allow 2.5–3 hrs before flight for KLIA, 2 hrs for KLIA2.</div>
+              <a class="tl-map" href="https://maps.google.com/?q=KL+Sentral+Station+Kuala+Lumpur" target="_blank">📍 KL Sentral Station →</a>
+            </div>
+          </li>
+        </ul>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- FOOD & CAFÉ GUIDE -->
+<div class="section">
+  <div class="section-title">🍜 Food & Café Quick Guide</div>
+  <div class="food-grid">
+    <div class="food-card">
+      <div class="food-type">🌙 Night Hawker</div>
+      <div class="food-name">Jalan Alor</div>
+      <div class="food-area">Bukit Bintang</div>
+      <div class="food-must">Must-try: char koay teow, grilled stingray, durian</div>
+      <div class="price-range">RM 25–40/head</div>
+      <a class="map-link" href="https://maps.google.com/?q=Jalan+Alor+Food+Street+Kuala+Lumpur" target="_blank">📍 Map →</a>
+    </div>
+    <div class="food-card">
+      <div class="food-type">☕ Specialty Coffee</div>
+      <div class="food-name">VCR Café</div>
+      <div class="food-area">Bangsar</div>
+      <div class="food-must">Best eggs benedict, top-tier coffee, beautiful shophouse</div>
+      <div class="price-range">RM 35–55/head</div>
+      <a class="map-link" href="https://maps.google.com/?q=VCR+Cafe+Bangsar+Kuala+Lumpur" target="_blank">📍 Map →</a>
+    </div>
+    <div class="food-card">
+      <div class="food-type">☕ Best Roaster</div>
+      <div class="food-name">Pulp by Papa Palheta</div>
+      <div class="food-area">Bangsar</div>
+      <div class="food-must">Malaysia's top specialty roaster, minimalist, serious coffee</div>
+      <div class="price-range">RM 15–25/head</div>
+      <a class="map-link" href="https://maps.google.com/?q=Pulp+by+Papa+Palheta+Kuala+Lumpur" target="_blank">📍 Map →</a>
+    </div>
+    <div class="food-card">
+      <div class="food-type">🏛️ Heritage Café</div>
+      <div class="food-name">Merchant's Lane</div>
+      <div class="food-area">Chinatown / Petaling St</div>
+      <div class="food-must">Instagrammable, brunch, old shophouse, great lattes</div>
+      <div class="price-range">RM 30–45/head</div>
+      <a class="map-link" href="https://maps.google.com/?q=Merchant%27s+Lane+Cafe+Petaling+Street+Kuala+Lumpur" target="_blank">📍 Map →</a>
+    </div>
+    <div class="food-card">
+      <div class="food-type">☕ Specialty Coffee</div>
+      <div class="food-name">Feeka Coffee Roasters</div>
+      <div class="food-area">Bukit Bintang area</div>
+      <div class="food-must">Excellent all-day brunch, popular with locals and expats</div>
+      <div class="price-range">RM 25–40/head</div>
+      <a class="map-link" href="https://maps.google.com/?q=Feeka+Coffee+Roasters+Kuala+Lumpur" target="_blank">📍 Map →</a>
+    </div>
+    <div class="food-card">
+      <div class="food-type">🍛 Local Fave</div>
+      <div class="food-name">Banana Leaf Rice (Brickfields)</div>
+      <div class="food-area">Brickfields / Little India</div>
+      <div class="food-must">Sri Nirwana Maju — best banana leaf rice in KL, all-you-can-top-up</div>
+      <div class="price-range">RM 15–20/head</div>
+      <a class="map-link" href="https://maps.google.com/?q=Brickfields+Little+India+Kuala+Lumpur" target="_blank">📍 Map →</a>
+    </div>
+    <div class="food-card">
+      <div class="food-type">🏰 Day Trip</div>
+      <div class="food-name">Jonker Street (Malacca)</div>
+      <div class="food-area">Malacca City</div>
+      <div class="food-must">Chicken rice ball, cendol, asam laksa, satay celup</div>
+      <div class="price-range">RM 20–35/head</div>
+      <a class="map-link" href="https://maps.google.com/?q=Jonker+Street+Melaka+Malaysia" target="_blank">📍 Map →</a>
+    </div>
+    <div class="food-card">
+      <div class="food-type">🏙️ Artsy Mall</div>
+      <div class="food-name">Publika Food Circle</div>
+      <div class="food-area">Damansara</div>
+      <div class="food-must">Independent cafés, galleries, hipster food trucks. Great variety.</div>
+      <div class="price-range">RM 20–40/head</div>
+      <a class="map-link" href="https://maps.google.com/?q=Publika+Mall+Solaris+Dutamas+Kuala+Lumpur" target="_blank">📍 Map →</a>
+    </div>
+  </div>
+</div>
+
+<!-- TIPS -->
+<div class="section">
+  <div class="section-title">💡 Practical Tips</div>
+  <div class="tips-grid">
+    <div class="tip-card">
+      <div class="tip-icon">🚗</div>
+      <div>
+        <div class="tip-title">Use Grab (not taxis)</div>
+        <div class="tip-desc">Grab is the Uber of SE Asia. Fixed prices, no bargaining, AC guaranteed. RM 10–30 for most city trips. Download before you land.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🚇</div>
+      <div>
+        <div class="tip-title">Touch 'n Go Card</div>
+        <div class="tip-desc">Buy at any 7-Eleven. Use for MRT, LRT, bus, and even some convenience stores. Saves dealing with exact change.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🌧️</div>
+      <div>
+        <div class="tip-title">April = Rainy Season</div>
+        <div class="tip-desc">Expect short heavy downpours in late afternoon (3–5pm). Mornings are clear. Pack a compact umbrella. Outdoor plans = morning or evening.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🏃</div>
+      <div>
+        <div class="tip-title">Running Timing</div>
+        <div class="tip-desc">Run before 7:30am or after 6pm. Heat + humidity is brutal midday. Putrajaya long run: be done by 9am latest. Carry electrolytes or pick up 100Plus (local isotonic drink) at 7-Eleven.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">👔</div>
+      <div>
+        <div class="tip-title">Rooftop Bar Dress Code</div>
+        <div class="tip-desc">SkyBar, Marini's, and Heli Lounge: smart casual. No flip-flops or singlets. Bring a light overshirt to change into before heading out at night.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">💳</div>
+      <div>
+        <div class="tip-title">Cash vs Card</div>
+        <div class="tip-desc">Cards accepted at hotels, malls, and cafés. Hawker stalls and night markets = cash only. Withdraw RM 300–500 at the airport and top up as needed. ATMs everywhere in KL.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">📱</div>
+      <div>
+        <div class="tip-title">SIM Card</div>
+        <div class="tip-desc">Buy a Tourist SIM at KLIA arrivals (Hotlink or Digi, ~RM 30–50 for 10–30GB). Works immediately, fast 5G in KL city.</div>
+      </div>
+    </div>
+    <div class="tip-card">
+      <div class="tip-icon">🤝</div>
+      <div>
+        <div class="tip-title">Use your KL friend!</div>
+        <div class="tip-desc">Your local friend is the biggest advantage. Ask them about current best food spots, any new rooftop bars, and if they know running crews (Hash House Harriers runs every Monday in KL!).</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<footer>
+  🇲🇾 KL Trip Plan · April 2026 · Prem + Friend · Built with ❤️ for a great trip
+</footer>
+
+</body>
+</html>
